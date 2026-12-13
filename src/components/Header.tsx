@@ -4,14 +4,16 @@ import { Logo } from './Logo'
 interface Props {
   mode: Side
   canUndo: boolean
+  canRedo: boolean
   canReset: boolean
   locked: boolean
   onMode: (m: Side) => void
   onUndo: () => void
+  onRedo: () => void
   onReset: () => void
 }
 
-export function Header({ mode, canUndo, canReset, locked, onMode, onUndo, onReset }: Props) {
+export function Header({ mode, canUndo, canRedo, canReset, locked, onMode, onUndo, onRedo, onReset }: Props) {
   return (
     <header className="topbar">
       <a className="brand" href="./" aria-label="Gambit Lab home">
@@ -37,6 +39,9 @@ export function Header({ mode, canUndo, canReset, locked, onMode, onUndo, onRese
         </div>
         <button type="button" className="btn" onClick={onUndo} disabled={!canUndo || locked} data-testid="undo" title="Undo (←)">
           ↶ Undo
+        </button>
+        <button type="button" className="btn" onClick={onRedo} disabled={!canRedo || locked} data-testid="redo" title="Redo (→)">
+          Redo ↷
         </button>
         <button type="button" className="btn" onClick={onReset} disabled={!canReset} data-testid="reset">
           ⟲ Reset

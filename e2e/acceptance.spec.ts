@@ -110,3 +110,24 @@ test('reset returns to the start position', async ({ page }) => {
   await expect(pieceOn(page, 'e2')).toHaveCount(1)
   await expect(arrowLabel(page, 'e2e4')).toBeVisible()
 })
+
+test('← undoes and → redoes until a new move is played', async ({ page }) => {
+  await play(page, 'e2e4 e7e5 g1f3')
+  const board = page.getByTestId('board')
+  const full = await board.getAttribute('data-fen')
+
+  await page.keyboard.press('ArrowLeft')
+  await page.keyboard.press('ArrowLeft')
+  await expect(page.getByTestId('history')).toHaveText(/^1\.\s*e4$/)
+  await page.keyboard.press('ArrowRight')
+  await page.keyboard.press('ArrowRight')
+  await expect(board).toHaveAttribute('data-fen', full!)
+  await expect(page.getByTestId('redo')).toBeDisabled()
+
+  // A different move after undoing drops the redo moves.
+  await page.getByTestId('undo').click()
+  await play(page, 'b1c3')
+  await expect(page.getByTestId('redo')).toBeDisabled()
+  await page.keyboard.press('ArrowRight')
+  await expect(page.getByTestId('history')).toContainText('Nc3')
+})

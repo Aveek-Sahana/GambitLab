@@ -10,7 +10,7 @@
 - **Free exploration.** Click or drag pieces for both players. The rules are enforced and turns alternate.
 - **Live filtering.** After every half-move the repertoire narrows to the theories whose recorded move order matches *exactly*, including the opponent's replies. A theory with several branches keeps one card while any branch still matches.
 - **Next-move arrows.** On your turn there is one arrow per distinct next move. A single theory's arrow shows its short name; a shared arrow shows how many theories are behind it. Tap the label to star those cards.
-- **Undo, reset, off-book.** Undo goes back one half-move and restores cards and arrows. Leave every line and you get "No matching lines" with an Undo button.
+- **Undo, redo, reset, off-book.** Undo (← or the button) goes back one half-move and restores cards and arrows. Redo (→) replays undone moves until you play a different move. Leave every line and you get "No matching lines" with an Undo button.
 - **Completion.** A card is marked ✓ Complete when you reach its final recorded move. Longer matching lines stay available.
 - **Guide.** Click a card to preview the line from your current position: step forward and back, and pick a continuation where the line branches. Closing it restores your board exactly.
 - **Two personalities.** *Morning Study* for White, and *Midnight Study* for Black, which also flips the board and loads the Black repertoire.

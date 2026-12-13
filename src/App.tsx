@@ -103,7 +103,7 @@ export default function App() {
     dispatch({ type: 'openPreview', theoryId: m.theory.id, variationIndex })
   }
 
-  // Keyboard: ← undo while exploring; ←/→ step and Esc close while previewing.
+  // Keyboard: ← undo / → redo while exploring; ←/→ step and Esc close while previewing.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       if (e.target instanceof HTMLElement && e.target.closest('input, textarea, select')) return
@@ -113,8 +113,8 @@ export default function App() {
         else if (e.key === 'Escape') dispatch({ type: 'closePreview' })
         else return
         e.preventDefault()
-      } else if (e.key === 'ArrowLeft' && !e.altKey) {
-        dispatch({ type: 'undo' })
+      } else if ((e.key === 'ArrowLeft' || e.key === 'ArrowRight') && !e.altKey) {
+        dispatch({ type: e.key === 'ArrowLeft' ? 'undo' : 'redo' })
         e.preventDefault()
       }
     }
@@ -145,10 +145,12 @@ export default function App() {
         <Header
           mode={mode}
           canUndo={history.length > 0}
+          canRedo={state.redo.length > 0}
           canReset={history.length > 0 || !!preview}
           locked={!!preview}
           onMode={(m) => dispatch({ type: 'setMode', mode: m })}
           onUndo={() => dispatch({ type: 'undo' })}
+          onRedo={() => dispatch({ type: 'redo' })}
           onReset={() => dispatch({ type: 'reset' })}
         />
         <main className="desk">

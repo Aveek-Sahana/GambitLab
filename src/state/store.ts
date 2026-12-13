@@ -13,6 +13,11 @@ export interface State {
   mode: Side
   /** Exploration history: the source of truth. Preview never touches it. */
   history: PlayedMove[]
+  /**
+   * Undone moves, most recent last, so Redo can replay them. Cleared by any
+   * move that departs from them; replaying the same move keeps the rest.
+   */
+  redo: PlayedMove[]
   /** Arrow whose cards are starred, or null. */
   starredUci: string | null
   preview: PreviewState | null
@@ -21,6 +26,7 @@ export interface State {
 export type Action =
   | { type: 'move'; move: PlayedMove }
   | { type: 'undo' }
+  | { type: 'redo' }
   | { type: 'reset' }
   | { type: 'setMode'; mode: Side }
   | { type: 'toggleStar'; uci: string }
@@ -29,18 +35,37 @@ export type Action =
   | { type: 'previewChoose'; variationIndex: number; cursor: number }
   | { type: 'closePreview' }
 
-export const initialState: State = { mode: 'white', history: [], starredUci: null, preview: null }
+export const initialState: State = { mode: 'white', history: [], redo: [], starredUci: null, preview: null }
 
 export function reducer(state: State, action: Action): State {
   switch (action.type) {
     case 'move':
       if (state.preview) return state
-      return { ...state, history: [...state.history, action.move], starredUci: null }
+      return {
+        ...state,
+        history: [...state.history, action.move],
+        // Playing the move Redo would have played is the same as redoing it.
+        redo: state.redo.at(-1)?.uci === action.move.uci ? state.redo.slice(0, -1) : [],
+        starredUci: null,
+      }
     case 'undo':
       if (state.preview || !state.history.length) return state
-      return { ...state, history: state.history.slice(0, -1), starredUci: null }
+      return {
+        ...state,
+        history: state.history.slice(0, -1),
+        redo: [...state.redo, state.history[state.history.length - 1]],
+        starredUci: null,
+      }
+    case 'redo':
+      if (state.preview || !state.redo.length) return state
+      return {
+        ...state,
+        history: [...state.history, state.redo[state.redo.length - 1]],
+        redo: state.redo.slice(0, -1),
+        starredUci: null,
+      }
     case 'reset':
-      return { ...state, history: [], starredUci: null, preview: null }
+      return { ...state, history: [], redo: [], starredUci: null, preview: null }
     case 'setMode':
       return state.mode === action.mode ? state : { ...state, mode: action.mode, starredUci: null, preview: null }
     case 'toggleStar':

@@ -252,8 +252,13 @@ code,
     margin-left: 0;
     width: 100%;
   }
+  /* Side toggle on its own row; Undo / Redo / Reset share the row below. */
   .segmented {
+    flex: 1 1 100%;
+  }
+  .topbar__controls > .btn {
     flex: 1;
+    padding: 0 8px;
   }
 }
 
