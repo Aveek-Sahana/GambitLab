@@ -1,0 +1,10 @@
+name: Fried Liver Attack
+short: Fried Liver
+side: white
+kind: gambit
+description: >
+  When Black recaptures on d5 with the knight, sacrifice a knight on f7 and
+  drag the king to e6 into a lasting attack.
+moves: |
+  1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5
+  6. Nxf7! Kxf7 7. Qf3+ Ke6 8. Nc3

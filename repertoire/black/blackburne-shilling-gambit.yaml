@@ -1,0 +1,14 @@
+name: Blackburne Shilling Gambit
+short: Shilling
+side: black
+kind: trap
+description: >
+  Leave e5 hanging with 3...Nd4. If White grabs it, the queen raids g2 and
+  the knight mates on f3.
+moves: |
+  1. e4 e5 2. Nf3 Nc6 3. Bc4 Nd4
+branches:
+  - label: If White grabs e5
+    moves: 4. Nxe5? Qg5 5. Nxf7 Qxg2 6. Rf1 Qxe4+ 7. Be2 Nf3#
+  - label: If White trades knights
+    moves: 4. Nxd4 exd4

@@ -1,0 +1,16 @@
+name: Scotch Gambit
+short: Scotch
+side: white
+kind: gambit
+description: >
+  Give up the d-pawn, castle into Black's knight grab, then sacrifice on f7
+  and swing the rook to e4. Both captures on h6 run into a queen mate.
+moves: |
+  1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Bc4 Nf6 5. O-O! Nxe4
+  6. Nc3 dxc3 7. Bxf7+ Kxf7 8. Qd5+ Ke8 9. Re1 Be7
+  10. Rxe4 h6 11. Bxh6
+branches:
+  - label: If Black captures with the rook
+    moves: 11... Rxh6 12. Qg8#
+  - label: If Black captures with the pawn
+    moves: 11... gxh6 12. Qh5+ Kf8 13. Rf4+ Kg8 14. Qf7#

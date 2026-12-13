@@ -1,0 +1,7 @@
+# Test-only entry: a second theory that continues 1. e4 e5 2. Nf3,
+# so acceptance test 2 sees exactly two theories behind the g1-f3 arrow.
+name: Test Nf3 Line
+short: Test
+side: white
+kind: opening
+moves: 1. e4 e5 2. Nf3 d6 3. d4

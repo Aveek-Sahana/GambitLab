@@ -1,0 +1,14 @@
+name: Légal's Mate
+short: Légal
+side: white
+kind: trap
+description: >
+  Offer the queen to the pinning bishop. If Black takes it, three minor
+  pieces deliver mate.
+moves: |
+  1. e4 e5 2. Nf3 d6 3. Bc4 Bg4 4. Nc3 g6 5. Nxe5!
+branches:
+  - label: If Black takes the queen
+    moves: 5... Bxd1 6. Bxf7+ Ke7 7. Nd5#
+  - label: If Black takes the knight
+    moves: 5... dxe5 6. Qxg4
