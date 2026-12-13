@@ -1,0 +1,41 @@
+# ♞ Gambit Lab
+
+**A playful chess study desk for the gambits and traps you've learned.** Move both sides of the board. Gambit Lab keeps only the saved lines you can still reach, and arrows show what your next move unlocks.
+
+![Morning Study (White mode)](docs/screenshot-white.png)
+
+<img src="docs/screenshot-black-mobile.png" alt="Midnight Study (Black mode) on a phone" width="280">
+
+## What it does
+- **Free exploration.** Click or drag pieces for both players. The rules are enforced and turns alternate.
+- **Live filtering.** After every half-move the repertoire narrows to the theories whose recorded move order matches *exactly*, including the opponent's replies. A theory with several branches keeps one card while any branch still matches.
+- **Next-move arrows.** On your turn there is one arrow per distinct next move. A single theory's arrow shows its short name; a shared arrow shows how many theories are behind it. Tap the label to star those cards.
+- **Undo, reset, off-book.** Undo goes back one half-move and restores cards and arrows. Leave every line and you get "No matching lines" with an Undo button.
+- **Completion.** A card is marked ✓ Complete when you reach its final recorded move. Longer matching lines stay available.
+- **Guide.** Click a card to preview the line from your current position: step forward and back, and pick a continuation where the line branches. Closing it restores your board exactly.
+- **Two personalities.** *Morning Study* for White, and *Midnight Study* for Black, which also flips the board and loads the Black repertoire.
+
+## Run it
+```bash
+npm install
+npm run dev        # http://localhost:5173
+npm run validate   # check every line in repertoire/
+npm test           # unit tests
+npm run e2e        # acceptance tests (first run: npx playwright install chromium)
+```
+
+## Adding a trap
+Every theory is one YAML file under `repertoire/white` or `repertoire/black`. See [CLAUDE.md](CLAUDE.md) for the format. Each variation is replayed from the starting position, and illegal or ambiguous moves are reported by theory › variation › move.
+
+Starting collection:
+
+| Side | Theory | Shows |
+|---|---|---|
+| White | Scotch Gambit | two Black captures on h6, both ending in mate |
+| White | Fried Liver Attack | knight sacrifice on f7 |
+| White | Légal's Mate | queen "blunder" with two Black replies |
+| Black | Blackburne Shilling Gambit | two White 4th moves |
+| Black | Lasker Trap | underpromotion to a knight, two king moves |
+
+## Stack
+Vite · React · TypeScript · [chess.js](https://github.com/jhlywa/chess.js) · [react-chessboard](https://github.com/Clariity/react-chessboard) · [Motion](https://motion.dev) · Vitest · Playwright
