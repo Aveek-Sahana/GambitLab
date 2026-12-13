@@ -1,0 +1,24 @@
+name: Scandinavian Légal Trap
+short: Scandi
+side: white
+kind: trap
+description: >
+  Légal's Mate ideas against the Scandinavian. Whichever knight Black
+  develops, the pinning bishop on g4 gets punished.
+moves: |
+  1. e4 d5 2. exd5 Qxd5 3. Nc3 Qd8 4. Nf3 Bg4 5. Bc4
+branches:
+  - label: If Black develops the queen's knight
+    moves: 5... Nc6 6. Bxf7+! Kxf7 7. Ng5+
+    branches:
+      - label: King back to e8
+        moves: 7... Ke8 8. Qxg4
+      - label: King to g6
+        moves: 7... Kg6 8. Qxg4
+      - label: King to f6
+        moves: 7... Kf6 8. Qxg4
+  - label: If Black develops the king's knight
+    moves: 5... Nf6 6. Ne5!
+    branches:
+      - label: If Black takes the queen
+        moves: 6... Bxd1?? 7. Bxf7#
