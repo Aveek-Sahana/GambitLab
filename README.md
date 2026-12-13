@@ -33,6 +33,7 @@ Starting collection:
 |---|---|---|
 | White | Scotch Gambit | two Black captures on h6, both ending in mate |
 | White | Fried Liver Attack | the f7 knight sacrifice plus Black's main alternatives (8 lines) |
+| White | Vienna Gambit | e5 kicks the knight; Qe7 pin runs into a c7 fork and discovered check (3 lines) |
 | White | Légal's Mate | queen "blunder" with two Black replies |
 | Black | Blackburne Shilling Gambit | two White 4th moves |
 | Black | Lasker Trap | underpromotion to a knight, two king moves |
