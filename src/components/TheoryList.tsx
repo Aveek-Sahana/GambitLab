@@ -75,15 +75,13 @@ export function TheoryList({ matches, mode, myTurn, plyCount, arrowColor, starre
                         ✓ Complete
                       </span>
                     )}
-                    {m.next.length > 0 && (
-                      <span className="card__next-label">{myTurn ? 'Next' : `${colorName(m.next[0].color)} replies`}</span>
-                    )}
                     {m.next.map((p) => (
                       <span
                         key={p.uci}
                         className={`chip notation ${myTurn ? 'chip--mine' : 'chip--theirs'}`}
                         style={myTurn ? { ['--chip-color' as string]: arrowColor(p.uci) } : undefined}
                         data-san={p.san}
+                        title={myTurn ? 'Your next move' : `Expected ${colorName(p.color)} reply`}
                       >
                         {moveNumber(plyCount)} {p.display}
                       </span>

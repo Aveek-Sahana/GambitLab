@@ -641,13 +641,6 @@ code,
   gap: 6px;
   min-height: 26px;
 }
-.card__next-label {
-  font-size: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  color: var(--muted);
-  font-weight: 600;
-}
 .card__progress {
   height: 4px;
   border-radius: 4px;
