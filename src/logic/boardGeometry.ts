@@ -20,11 +20,40 @@ function squareAt(x: number, y: number, orientation: Side): string {
   return String.fromCharCode(97 + file) + (rank + 1)
 }
 
+/** Axis-aligned box in viewBox units. */
+export interface Box {
+  x0: number
+  y0: number
+  x1: number
+  y1: number
+}
+
+const boxAround = (x: number, y: number, w: number, h: number): Box => ({
+  x0: x - w / 2,
+  y0: y - h / 2,
+  x1: x + w / 2,
+  y1: y + h / 2,
+})
+
+/** Share of `a`'s area covered by `b` (0..1). */
+function overlapShare(a: Box, b: Box): number {
+  const w = Math.min(a.x1, b.x1) - Math.max(a.x0, b.x0)
+  const h = Math.min(a.y1, b.y1) - Math.max(a.y0, b.y0)
+  return w > 0 && h > 0 ? (w * h) / ((a.x1 - a.x0) * (a.y1 - a.y0)) : 0
+}
+
+/** Gap kept between neighbouring labels, in viewBox units. */
+const LABEL_GAP = 6
+
 /**
- * Places an arrow label so its tap area covers no piece if possible, and never
- * the square of the piece that would make the move.
- * `w` and `h` are the label's tap area in viewBox units (100 per square).
- * Candidates run along the shaft, a little past the head, and to either side.
+ * Places an arrow label. In order of importance it:
+ *  1. never covers the square of the piece that would make the move,
+ *  2. stays clear of labels already placed (`avoid`),
+ *  3. avoids covering other pieces,
+ *  4. stays near the middle of its own arrow.
+ * `w`/`h` is the tap area and `vw`/`vh` the visible pill, in viewBox units
+ * (100 per square). Candidates run along the shaft, past the head, and to
+ * either side of it.
  */
 export function labelPoint(
   from: string,
@@ -33,6 +62,9 @@ export function labelPoint(
   occupied: Set<string>,
   w = 60,
   h = 34,
+  avoid: Box[] = [],
+  vw = w,
+  vh = h,
 ): [number, number] {
   const [sx, sy] = squareCenter(from, orientation)
   const [ex, ey] = squareCenter(to, orientation)
@@ -60,6 +92,10 @@ export function labelPoint(
           hit.add(squareAt(px, py, orientation))
         }
       for (const sq of hit) if (occupied.has(sq)) score += sq === from ? 1000 : 10
+      if (avoid.length) {
+        const mine = boxAround(x, y, vw + LABEL_GAP, vh + LABEL_GAP)
+        for (const other of avoid) score += 400 * overlapShare(mine, other)
+      }
       if (score < bestScore) {
         bestScore = score
         best = [x, y]
@@ -67,4 +103,25 @@ export function labelPoint(
     }
   }
   return best
+}
+
+export interface LabelRequest {
+  from: string
+  to: string
+  /** Tap area, viewBox units. */
+  w: number
+  h: number
+  /** Visible pill, viewBox units. */
+  vw: number
+  vh: number
+}
+
+/** Places labels one after another, each steering clear of those before it. */
+export function placeLabels(requests: LabelRequest[], orientation: Side, occupied: Set<string>): [number, number][] {
+  const placed: Box[] = []
+  return requests.map((r) => {
+    const p = labelPoint(r.from, r.to, orientation, occupied, r.w, r.h, placed, r.vw, r.vh)
+    placed.push(boxAround(p[0], p[1], r.vw, r.vh))
+    return p
+  })
 }

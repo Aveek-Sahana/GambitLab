@@ -99,3 +99,24 @@ describe('label placement', async () => {
     expect(y).toBeLessThan(600)
   })
 })
+
+describe('label collisions', async () => {
+  const { placeLabels } = await import('../src/logic/boardGeometry')
+  const start = new Set(
+    ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h'].flatMap((f) => [`${f}1`, `${f}2`, `${f}7`, `${f}8`]),
+  )
+  // Desktop-sized labels for names like "Scotch" (~1.5 squares wide).
+  const req = (from: string, to: string) => ({ from, to, w: 160, h: 62, vw: 148, vh: 38 })
+
+  for (const orientation of ['white', 'black'] as const) {
+    it(`keeps four crowded first-move labels apart (${orientation} at the bottom)`, () => {
+      const arrows = [req('e2', 'e4'), req('d2', 'd4'), req('c2', 'c4'), req('g1', 'f3')]
+      const pts = placeLabels(arrows, orientation, start)
+      for (let i = 0; i < pts.length; i++)
+        for (let j = i + 1; j < pts.length; j++) {
+          const apart = Math.abs(pts[i][0] - pts[j][0]) >= 148 || Math.abs(pts[i][1] - pts[j][1]) >= 38
+          expect(apart, `labels ${i} and ${j} overlap: ${pts[i]} vs ${pts[j]}`).toBe(true)
+        }
+    })
+  }
+})

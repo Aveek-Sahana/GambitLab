@@ -69,7 +69,6 @@ export function TheoryList({ matches, mode, myTurn, plyCount, arrowColor, starre
                     )}
                   </span>
                   <span className="card__name">{m.theory.name}</span>
-                  {m.theory.description && <span className="card__desc">{m.theory.description}</span>}
                   <span className="card__next" data-testid="card-next">
                     {m.complete && (
                       <span className="chip chip--done" data-testid="card-complete">

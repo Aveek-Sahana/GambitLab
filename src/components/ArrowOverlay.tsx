@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import type { Side } from '../data/types'
-import { SQ, labelPoint, squareCenter } from '../logic/boardGeometry'
+import { SQ, placeLabels, squareCenter } from '../logic/boardGeometry'
 
 export interface BoardArrow {
   uci: string
@@ -52,10 +52,13 @@ function arrowPolygon([sx, sy]: [number, number], [ex, ey]: [number, number]): s
   return pts.map(([x, y]) => `${x.toFixed(1)},${y.toFixed(1)}`).join(' ')
 }
 
-/** Rough tap-area size of a label in CSS px (pill + invisible hit margin). */
-function labelSizePx(text: string, coarse: boolean): [number, number] {
-  const pill = Math.max(30, text.length * 9.5 + 24)
-  return coarse ? [pill + 16, 50] : [pill + 8, 42]
+/**
+ * Rough label size in CSS px: [tap w, tap h, pill w, pill h].
+ * Room for the ★ is always reserved, so starring never moves a label.
+ */
+function labelSizePx(text: string, coarse: boolean): [number, number, number, number] {
+  const pill = Math.max(30, (text.length + 2) * 9.5 + 24)
+  return coarse ? [pill + 16, 50, pill, 30] : [pill + 8, 42, pill, 26]
 }
 
 export function ArrowOverlay({ arrows, orientation, starredUci, labelsActive, occupied, onTap }: Props) {
@@ -72,6 +75,15 @@ export function ArrowOverlay({ arrows, orientation, starredUci, labelsActive, oc
   }, [])
 
   const unitsPerPx = (8 * SQ) / boardPx
+  const labeled = arrows.filter((a) => a.label)
+  const points = placeLabels(
+    labeled.map((a) => {
+      const [w, h, vw, vh] = labelSizePx(a.label!, !!coarse).map((px) => px * unitsPerPx)
+      return { from: a.from, to: a.to, w, h, vw, vh }
+    }),
+    orientation,
+    occupied,
+  )
 
   return (
     <div className="arrow-layer" data-labels-active={labelsActive} ref={layerRef}>
@@ -92,11 +104,8 @@ export function ArrowOverlay({ arrows, orientation, starredUci, labelsActive, oc
           )
         })}
       </svg>
-      {arrows
-        .filter((a) => a.label)
-        .map((a) => {
-          const [wPx, hPx] = labelSizePx((starredUci === a.uci ? '★ ' : '') + a.label, !!coarse)
-          const [x, y] = labelPoint(a.from, a.to, orientation, occupied, wPx * unitsPerPx, hPx * unitsPerPx)
+      {labeled.map((a, i) => {
+          const [x, y] = points[i]
           const starred = starredUci === a.uci
           return (
             <button

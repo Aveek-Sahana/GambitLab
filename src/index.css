@@ -414,10 +414,13 @@ code,
   position: absolute;
   inset: -8px -4px;
 }
-.arrow-label:hover {
+.arrow-label:hover,
+.arrow-label:focus-visible {
+  z-index: 2;
   transform: translate(-50%, -50%) scale(1.08);
 }
 .arrow-label.is-starred {
+  z-index: 3;
   transform: translate(-50%, -50%) scale(1.12);
   box-shadow:
     0 0 0 3px var(--select),
@@ -630,14 +633,6 @@ code,
   font-weight: 700;
   font-size: 19px;
   line-height: 1.15;
-}
-.card__desc {
-  color: var(--muted);
-  font-size: 13px;
-  display: -webkit-box;
-  -webkit-line-clamp: 2;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
 }
 .card__next {
   display: flex;
