@@ -32,7 +32,7 @@ Starting collection:
 | Side | Theory | Shows |
 |---|---|---|
 | White | Scotch Gambit | two Black captures on h6, both ending in mate |
-| White | Fried Liver Attack | knight sacrifice on f7 |
+| White | Fried Liver Attack | the f7 knight sacrifice plus Black's main alternatives (8 lines) |
 | White | Légal's Mate | queen "blunder" with two Black replies |
 | Black | Blackburne Shilling Gambit | two White 4th moves |
 | Black | Lasker Trap | underpromotion to a knight, two king moves |

@@ -3,8 +3,37 @@ short: Fried Liver
 side: white
 kind: gambit
 description: >
-  When Black recaptures on d5 with the knight, sacrifice a knight on f7 and
-  drag the king to e6 into a lasting attack.
+  Two Knights Defense with 4.Ng5. If Black recaptures 5...Nxd5, sacrifice a
+  knight on f7 and drag the king into the open. Also covers Black's main
+  ways to sidestep it.
 moves: |
-  1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nxd5
-  6. Nxf7! Kxf7 7. Qf3+ Ke6 8. Nc3
+  1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5
+branches:
+  - label: Black defends with 4...d5
+    moves: 4... d5 5. exd5
+    branches:
+      - label: Black recaptures 5...Nxd5 (the Fried Liver)
+        moves: 5... Nxd5 6. Nxf7! Kxf7 7. Qf3+
+        branches:
+          - label: King steps up to e6
+            moves: 7... Ke6 8. Nc3
+            branches:
+              - label: 8...Nb4 hits c2
+                moves: 8... Nb4 9. a3 Nxc2+ 10. Kd1 Nxa1 11. Nxd5
+              - label: 8...Ne7 guards d5
+                moves: 8... Ne7 9. d4
+          - label: King runs to g8?
+            moves: 7... Kg8? 8. Bxd5+
+            branches:
+              - label: Blocks with the bishop
+                moves: 8... Be6 9. Bxe6#
+              - label: Takes with the queen
+                moves: 8... Qxd5 9. Qxd5+ Be6 10. Qxe6#
+      - label: Black plays 5...Na5 (main line)
+        moves: 5... Na5 6. Bb5+ c6 7. dxc6 bxc6 8. Be2 h6 9. Nf3 e4 10. Ne5
+      - label: Black plays 5...Nd4 (Fritz Variation)
+        moves: 5... Nd4 6. c3 b5 7. Bf1 Nxd5 8. cxd4 Qxg5 9. Bxb5+
+      - label: Black plays 5...b5 (Ulvestad Variation)
+        moves: 5... b5 6. Bf1
+  - label: Black counterattacks with 4...Bc5 (Traxler)
+    moves: 4... Bc5 5. Bxf7+ Ke7 6. Bd5
