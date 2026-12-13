@@ -1,0 +1,47 @@
+import type { Side } from '../data/types'
+import { Logo } from './Logo'
+
+interface Props {
+  mode: Side
+  canUndo: boolean
+  canReset: boolean
+  locked: boolean
+  onMode: (m: Side) => void
+  onUndo: () => void
+  onReset: () => void
+}
+
+export function Header({ mode, canUndo, canReset, locked, onMode, onUndo, onReset }: Props) {
+  return (
+    <header className="topbar">
+      <a className="brand" href="./" aria-label="Gambit Lab home">
+        <Logo />
+        <span className="brand__word">
+          Gambit<span className="brand__lab">Lab</span>
+        </span>
+      </a>
+      <p className="brand__tag">{mode === 'white' ? 'Morning study · playing White' : 'Midnight study · playing Black'}</p>
+      <div className="topbar__controls">
+        <div className="segmented" role="group" aria-label="Repertoire side">
+          {(['white', 'black'] as const).map((s) => (
+            <button
+              key={s}
+              type="button"
+              aria-pressed={mode === s}
+              data-testid={`mode-${s}`}
+              onClick={() => onMode(s)}
+            >
+              <span aria-hidden="true">{s === 'white' ? '♔' : '♚'}</span> {s === 'white' ? 'White' : 'Black'}
+            </button>
+          ))}
+        </div>
+        <button type="button" className="btn" onClick={onUndo} disabled={!canUndo || locked} data-testid="undo" title="Undo (←)">
+          ↶ Undo
+        </button>
+        <button type="button" className="btn" onClick={onReset} disabled={!canReset} data-testid="reset">
+          ⟲ Reset
+        </button>
+      </div>
+    </header>
+  )
+}
