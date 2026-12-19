@@ -152,3 +152,25 @@ test('editor: playing moves records a line, and a different move earlier becomes
   await page.getByTestId('editor-done').click()
   await expect(cards(page).first()).toBeVisible()
 })
+
+test('editor: a line saved in the browser shows up in study mode and survives a reload', async ({ page }) => {
+  await page.getByTestId('editor-open-button').click()
+  await page.getByTestId('editor-name').fill('My Test Trap')
+  await play(page, 'e2e4 e7e5 d1h5')
+  await page.getByTestId('editor-save').click()
+  await expect(page.getByRole('status').filter({ hasText: 'Saved on this device' })).toBeVisible()
+  await page.getByTestId('editor-done').click()
+  await play(page, 'e2e4')
+  await expect(card(page, 'my-test-trap')).toBeVisible()
+
+  await page.reload()
+  await expect(card(page, 'my-test-trap')).toBeVisible()
+
+  // Deleting it from the editor removes it from study mode.
+  page.on('dialog', (d) => d.accept())
+  await page.getByTestId('editor-open-button').click()
+  await page.getByTestId('editor-delete-saved').click()
+  await page.getByTestId('editor-done').click()
+  await expect(cards(page).first()).toBeVisible()
+  await expect(card(page, 'my-test-trap')).toHaveCount(0)
+})

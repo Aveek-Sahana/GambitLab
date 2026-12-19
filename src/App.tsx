@@ -1,4 +1,4 @@
-import { theories } from '@repertoire'
+import { theories as repoTheories } from '@repertoire'
 import { Chess } from 'chess.js'
 import { MotionConfig } from 'motion/react'
 import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
@@ -9,6 +9,8 @@ import { Guide } from './components/Guide'
 import { Header } from './components/Header'
 import { MoveStrip } from './components/MoveStrip'
 import { TheoryList } from './components/TheoryList'
+import { compileRepertoire } from './data/compile'
+import { localSources, useLocalFiles } from './data/localTheories'
 import type { Side } from './data/types'
 import { forkOptions, groupArrows, matchTheories, sideToColor, type PlayedMove, type TheoryMatch } from './logic/match'
 import { colorName } from './logic/notation'
@@ -33,6 +35,13 @@ const lastOf = (moves: readonly { uci: string }[]) => {
 
 export default function App() {
   const [state, dispatch] = useReducer(reducer, initialState)
+  // Lines saved in this browser join the repertoire; one with a repo theory's id replaces it.
+  const localFiles = useLocalFiles()
+  const theories = useMemo(() => {
+    const local = compileRepertoire(localSources(localFiles)).theories
+    const ids = new Set(local.map((t) => t.id))
+    return [...repoTheories.filter((t) => !ids.has(t.id)), ...local].sort((a, b) => a.name.localeCompare(b.name))
+  }, [localFiles])
   const { mode, history, starredUci, preview } = state
   const myColor = sideToColor(mode)
   const [editing, setEditing] = useState(() => localStorage.getItem('gambitlab.editing') === '1')
@@ -47,8 +56,8 @@ export default function App() {
 
   // ----- Exploration (never changed by the preview) -----
   const game = useMemo(() => replay(history), [history])
-  const matches = useMemo(() => matchTheories(theories, mode, history), [mode, history])
-  const totalForSide = useMemo(() => theories.filter((t) => t.side === mode).length, [mode])
+  const matches = useMemo(() => matchTheories(theories, mode, history), [theories, mode, history])
+  const totalForSide = useMemo(() => theories.filter((t) => t.side === mode).length, [theories, mode])
   const myTurn = game.turn() === myColor
   const groups = useMemo(() => (myTurn ? groupArrows(matches) : []), [myTurn, matches])
   const palette = PALETTES[mode]
@@ -92,7 +101,7 @@ export default function App() {
       color: palette[g.colorIndex % palette.length],
       description: `${g.san} for ${g.theoryIds.map((id) => theories.find((t) => t.id === id)?.name).join(', ')}`,
     }))
-  }, [previewTheory, previewPlies, preview, groups, palette])
+  }, [previewTheory, previewPlies, preview, groups, palette, theories])
 
   const onMove = (m: BoardMove) => {
     const probe = new Chess(game.fen())

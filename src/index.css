@@ -1081,3 +1081,12 @@ code,
   overflow-x: auto;
   white-space: pre;
 }
+.editor__forget {
+  align-self: flex-start;
+  min-height: 30px;
+  font-size: 13px;
+  color: var(--pop);
+}
+.editor .segmented button {
+  white-space: nowrap;
+}

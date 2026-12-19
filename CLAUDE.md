@@ -12,6 +12,7 @@ Repertoire **data** lives in `repertoire/` as YAML and is separate from the UI c
 
 ## In-app editor
 `npm run dev` → **✎ Edit lines** records moves played on the board as a tree and saves `repertoire/<side>/<slug>.yaml` through a dev-only endpoint (`scripts/saveRepertoirePlugin.ts`, `POST /__gambitlab/save`). Tree ⇄ YAML lives in `src/logic/editorTree.ts`. A child with no `label` continues its parent's line; a labeled child is a branch. `tests/editorTree.test.ts` round-trips every repertoire file through the editor.
+On the published site (and in the e2e build) Save stores the YAML in localStorage instead (`src/data/localTheories.ts`). App merges those into the repertoire, and a saved theory with a repo theory's id replaces it on that device.
 
 ## "Add this trap"
 When the user pastes a named line (with or without "if Black plays X…" branches):

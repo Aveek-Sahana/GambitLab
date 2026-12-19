@@ -3,6 +3,7 @@ import { Chess } from 'chess.js'
 import { useEffect, useMemo, useState } from 'react'
 import { parse as parseYaml } from 'yaml'
 import { compileTheorySource } from '../data/compile'
+import { isLocalPath, localPath, localSources, removeLocal, saveLocal, useLocalFiles } from '../data/localTheories'
 import { formatIssue, type Kind, type Side, type TheorySource } from '../data/types'
 import {
   addMove,
@@ -51,23 +52,33 @@ function loadDraft(): Draft {
   return { doc, selected: doc.root.id }
 }
 
+/**
+ * Under `npm run dev` Save writes into repertoire/. On the published site (and in
+ * the e2e build) it saves in this browser instead.
+ */
+const WRITES_FILES = import.meta.env.DEV && import.meta.env.MODE !== 'e2e'
+
 /** Theory files the editor can open, sorted by name. */
-const openable = Object.entries(sources)
-  .map(([path, text]) => {
-    try {
-      const src = parseYaml(text) as TheorySource
-      return { path, name: src.name ?? path, side: src.side, src }
-    } catch {
-      return null
-    }
-  })
-  .filter((x): x is NonNullable<typeof x> => !!x)
-  .sort((a, b) => a.name.localeCompare(b.name))
+function listOpenable(all: Record<string, string>) {
+  return Object.entries(all)
+    .map(([path, text]) => {
+      try {
+        const src = parseYaml(text) as TheorySource
+        return { path, name: src.name ?? path, side: src.side, src, local: isLocalPath(path) }
+      } catch {
+        return null
+      }
+    })
+    .filter((x): x is NonNullable<typeof x> => !!x)
+    .sort((a, b) => a.name.localeCompare(b.name) || Number(a.local) - Number(b.local))
+}
 
 export function Editor({ onSide }: { onSide: (side: Side) => void }) {
   const [{ doc, selected }, setDraft] = useState<Draft>(loadDraft)
   const [showYaml, setShowYaml] = useState(false)
   const [status, setStatus] = useState<{ tone: 'ok' | 'err'; text: string } | null>(flash ? { tone: 'ok', text: flash } : null)
+  const localFiles = useLocalFiles()
+  const openable = useMemo(() => listOpenable({ ...sources, ...localSources(localFiles) }), [localFiles])
 
   const setDoc = (d: EditorDoc, sel = selected) => {
     setDraft({ doc: d, selected: sel })
@@ -141,7 +152,45 @@ export function Editor({ onSide }: { onSide: (side: Side) => void }) {
     }
   }
 
+  const saveInBrowser = () => {
+    if (!source || errors.length || !id) return
+    const target = localPath({ side: doc.meta.side, id })
+    const repoTwin = `/repertoire/${doc.meta.side}/${id}.yaml`
+    const taken = openable.some(
+      (o) => (o.path === target || o.path === repoTwin) && doc.sourcePath !== target && doc.sourcePath !== repoTwin,
+    )
+    if (taken) {
+      setStatus({ tone: 'err', text: `There's already a theory called "${doc.meta.name}". Open it to edit it, or pick another name.` })
+      return
+    }
+    saveLocal({ side: doc.meta.side, id, yaml }, isLocalPath(doc.sourcePath) ? doc.sourcePath : undefined)
+    setDraft((s) => ({ ...s, doc: { ...s.doc, sourcePath: target } }))
+    setStatus({
+      tone: 'ok',
+      text: `Saved on this device. It's in study mode now. To add it to the site for everyone, download the file and put it in repertoire/${doc.meta.side}/.`,
+    })
+  }
+
+  const deleteSaved = () => {
+    if (!isLocalPath(doc.sourcePath)) return
+    if (!window.confirm(`Delete "${doc.meta.name}" from this device?`)) return
+    removeLocal(doc.sourcePath!)
+    const d = emptyDoc(doc.meta.side)
+    setDoc(d, d.root.id)
+    setStatus({ tone: 'ok', text: 'Deleted from this device.' })
+  }
+
+  const download = () => {
+    const url = URL.createObjectURL(new Blob([yaml], { type: 'text/yaml' }))
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `${id || 'theory'}.yaml`
+    a.click()
+    URL.revokeObjectURL(url)
+  }
+
   const save = async () => {
+    if (!WRITES_FILES) return saveInBrowser()
     if (!source || errors.length || !id) return
     // Writing a file makes Vite reload the page, possibly before the reply arrives,
     // so the outcome is recorded first and taken back if the save fails.
@@ -233,7 +282,7 @@ export function Editor({ onSide }: { onSide: (side: Side) => void }) {
               <option value="">＋ New theory</option>
               {openable.map((o) => (
                 <option key={o.path} value={o.path}>
-                  {o.name} ({o.side})
+                  {o.name} ({o.side}{o.local ? ' · saved on this device' : ''})
                 </option>
               ))}
             </select>
@@ -349,9 +398,12 @@ export function Editor({ onSide }: { onSide: (side: Side) => void }) {
             onClick={save}
             disabled={!source || !id || errors.length > 0}
             data-testid="editor-save"
-            title={!id ? 'Give it a name first' : `Saves repertoire/${doc.meta.side}/${id}.yaml`}
+            title={!id ? 'Give it a name first' : WRITES_FILES ? `Saves repertoire/${doc.meta.side}/${id}.yaml` : 'Saves in this browser'}
           >
-            💾 Save to repertoire
+            💾 {WRITES_FILES ? 'Save to repertoire' : 'Save'}
+          </button>
+          <button type="button" className="btn" onClick={download} disabled={!yaml || errors.length > 0} data-testid="editor-download">
+            ⬇ Download .yaml
           </button>
           <button type="button" className="btn" onClick={copy} disabled={!yaml}>
             Copy YAML
@@ -361,7 +413,12 @@ export function Editor({ onSide }: { onSide: (side: Side) => void }) {
           </button>
         </div>
         {!id && doc.root.children.length > 0 && <p className="editor__note">Give it a name to save it.</p>}
-        {id && <p className="editor__note">File: repertoire/{doc.meta.side}/{id}.yaml</p>}
+        {id && WRITES_FILES && <p className="editor__note">File: repertoire/{doc.meta.side}/{id}.yaml</p>}
+        {isLocalPath(doc.sourcePath) && (
+          <button type="button" className="btn btn--ghost editor__forget" onClick={deleteSaved} data-testid="editor-delete-saved">
+            Delete from this device
+          </button>
+        )}
         {status && (
           <p className={`editor__status editor__status--${status.tone}`} role="status">
             {status.text}

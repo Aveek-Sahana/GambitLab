@@ -25,7 +25,10 @@ npm run e2e        # acceptance tests (first run: npx playwright install chromiu
 ```
 
 ## Adding a trap
-**Easiest way:** run `npm run dev`, click **✎ Edit lines**, and play the moves on the board. To branch, click an earlier move in the list and play something else. Branches get a label like "If Black plays Nf6" that you can rename. **Save to repertoire** writes the YAML file for you (dev server only). To extend an existing theory, pick it from **Open** first.
+**Easiest way:** click **✎ Edit lines** and play the moves on the board. To branch, click an earlier move in the list (or step back with ◀) and play something else. Branches get a label like "If Black plays Nf6" that you can rename. To extend an existing theory, pick it from **Open** first.
+
+- On the published site, **Save** keeps the line in your browser, and it shows up in study mode right away. **⬇ Download .yaml** gives you the file to commit to `repertoire/<side>/` so everyone gets it.
+- Under `npm run dev`, **Save to repertoire** writes the file into `repertoire/` directly.
 
 Every theory is one YAML file under `repertoire/white` or `repertoire/black`. See [CLAUDE.md](CLAUDE.md) for the format. Each variation is replayed from the starting position, and illegal or ambiguous moves are reported by theory › variation › move.
 
