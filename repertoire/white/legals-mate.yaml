@@ -12,3 +12,10 @@ branches:
     moves: 5... Bxd1 6. Bxf7+ Ke7 7. Nd5#
   - label: If Black takes the knight
     moves: 5... dxe5 6. Qxg4
+  - label: If Black develops the knight, after h3 Bh5
+    moves: 4... Nc6 5. h3 Bh5 6. Nxe5!
+    branches:
+      - label: Black takes the queen
+        moves: 6... Bxd1 7. Bxf7+ Ke7 8. Nd5#
+      - label: Black takes the knight
+        moves: 6... Nxe5 7. Qxh5 Nxc4 8. Qb5+ c6 9. Qxc4
