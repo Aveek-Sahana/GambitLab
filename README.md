@@ -25,6 +25,8 @@ npm run e2e        # acceptance tests (first run: npx playwright install chromiu
 ```
 
 ## Adding a trap
+**Easiest way:** run `npm run dev`, click **✎ Edit lines**, and play the moves on the board. To branch, click an earlier move in the list and play something else. Branches get a label like "If Black plays Nf6" that you can rename. **Save to repertoire** writes the YAML file for you (dev server only). To extend an existing theory, pick it from **Open** first.
+
 Every theory is one YAML file under `repertoire/white` or `repertoire/black`. See [CLAUDE.md](CLAUDE.md) for the format. Each variation is replayed from the starting position, and illegal or ambiguous moves are reported by theory › variation › move.
 
 Starting collection:
@@ -34,10 +36,12 @@ Starting collection:
 | White | Scotch Gambit | two Black captures on h6, both ending in mate |
 | White | Fried Liver Attack | the f7 knight sacrifice plus Black's main alternatives (8 lines) |
 | White | Vienna Gambit | e5 kicks the knight; Qe7 pin runs into a c7 fork and discovered check (3 lines) |
-| White | Légal's Mate | queen "blunder" with two Black replies |
+| White | Légal's Mate | queen "blunder" with two Black replies, plus the 4...Nc6 5.h3 Bh5 Philidor version (4 lines) |
+| White | Scotch 4.Ng5 Sacrifice | Nxf7 and a king hunt across the board to mate on b5 (2 lines) |
 | White | Scandinavian Légal Trap | Bc4 vs the g4 pin: Bxf7+ and Ng5+ wins the bishop, or Ne5 and Bxf7# if Black takes the queen (4 lines) |
 | Black | Blackburne Shilling Gambit | two White 4th moves |
 | Black | Lasker Trap | underpromotion to a knight, two king moves |
+| Black | Fritz Trap | anti-Fried Liver: 5...Nd4, and if White grabs f7 and h8, ...Nf3# |
 
 ## Stack
 Vite · React · TypeScript · [chess.js](https://github.com/jhlywa/chess.js) · [react-chessboard](https://github.com/Clariity/react-chessboard) · [Motion](https://motion.dev) · Vitest · Playwright
