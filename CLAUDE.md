@@ -10,6 +10,9 @@ Repertoire **data** lives in `repertoire/` as YAML and is separate from the UI c
 - `npm run e2e`: Playwright acceptance tests (runs `vite --mode e2e` with a fixture repertoire)
 - `npm run build`: type-check and build
 
+## In-app editor
+`npm run dev` → **✎ Edit lines** records moves played on the board as a tree and saves `repertoire/<side>/<slug>.yaml` through a dev-only endpoint (`scripts/saveRepertoirePlugin.ts`, `POST /__gambitlab/save`). Tree ⇄ YAML lives in `src/logic/editorTree.ts`. A child with no `label` continues its parent's line; a labeled child is a branch. `tests/editorTree.test.ts` round-trips every repertoire file through the editor.
+
 ## "Add this trap"
 When the user pastes a named line (with or without "if Black plays X…" branches):
 
@@ -59,5 +62,5 @@ To fork earlier, for example a different Black 5th move, add a branch to the top
 - `src/data/compile.ts`: YAML → `Theory` (variations replayed through chess.js) and validation messages
 - `src/logic/match.ts`: prefix matching, completion, arrow grouping, fork options (pure functions, unit-tested)
 - `src/state/store.ts`: reducer. Exploration `history` and `preview` are separate, so closing the guide restores everything.
-- `src/components/`: Board (+ ArrowOverlay), TheoryList, Guide, Header, Logo, MoveStrip
+- `src/components/`: Board (+ ArrowOverlay), TheoryList, Guide, Header, Logo, MoveStrip, Editor
 - `src/index.css`: both themes as CSS variables keyed by `<html data-mode="white|black">`

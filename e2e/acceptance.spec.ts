@@ -131,3 +131,21 @@ test('← undoes and → redoes until a new move is played', async ({ page }) =>
   await page.keyboard.press('ArrowRight')
   await expect(page.getByTestId('history')).toContainText('Nc3')
 })
+
+test('editor: playing moves records a line, and a different move earlier becomes a labeled branch', async ({ page }) => {
+  await page.getByTestId('editor-open-button').click()
+  await page.getByTestId('editor-name').fill('Test Line')
+  await play(page, 'e2e4 e7e5 g1f3')
+  const tree = page.getByTestId('editor-tree')
+  await expect(tree).toContainText('e4')
+  await expect(tree).toContainText('Nf3')
+  // Go back one move and play something else: that is a branch.
+  await tree.getByRole('button', { name: /e5/ }).click()
+  await play(page, 'f1c4')
+  await expect(tree.getByRole('textbox', { name: 'Branch label' })).toHaveValue('If White plays Bc4')
+  await page.getByRole('button', { name: 'Show YAML' }).click()
+  await expect(page.locator('.editor__yaml')).toContainText('2. Bc4')
+  await expect(page.getByTestId('editor-save')).toBeEnabled()
+  await page.getByTestId('editor-done').click()
+  await expect(cards(page).first()).toBeVisible()
+})

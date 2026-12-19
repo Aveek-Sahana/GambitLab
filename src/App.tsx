@@ -1,9 +1,10 @@
 import { theories } from '@repertoire'
 import { Chess } from 'chess.js'
 import { MotionConfig } from 'motion/react'
-import { useCallback, useEffect, useMemo, useReducer } from 'react'
+import { useCallback, useEffect, useMemo, useReducer, useState } from 'react'
 import type { BoardArrow } from './components/ArrowOverlay'
 import { Board, type BoardMove } from './components/Board'
+import { Editor } from './components/Editor'
 import { Guide } from './components/Guide'
 import { Header } from './components/Header'
 import { MoveStrip } from './components/MoveStrip'
@@ -34,10 +35,15 @@ export default function App() {
   const [state, dispatch] = useReducer(reducer, initialState)
   const { mode, history, starredUci, preview } = state
   const myColor = sideToColor(mode)
+  const [editing, setEditing] = useState(() => localStorage.getItem('gambitlab.editing') === '1')
+  const [editorSide, setEditorSide] = useState<Side>('white')
 
   useEffect(() => {
-    document.documentElement.dataset.mode = mode
-  }, [mode])
+    localStorage.setItem('gambitlab.editing', editing ? '1' : '0')
+  }, [editing])
+  useEffect(() => {
+    document.documentElement.dataset.mode = editing ? editorSide : mode
+  }, [mode, editing, editorSide])
 
   // ----- Exploration (never changed by the preview) -----
   const game = useMemo(() => replay(history), [history])
@@ -152,7 +158,12 @@ export default function App() {
           onUndo={() => dispatch({ type: 'undo' })}
           onRedo={() => dispatch({ type: 'redo' })}
           onReset={() => dispatch({ type: 'reset' })}
+          editing={editing}
+          onEdit={setEditing}
         />
+        {editing ? (
+          <Editor onSide={setEditorSide} />
+        ) : (
         <main className="desk">
           <section className="desk__board" aria-label="Chessboard">
             <Board
@@ -196,6 +207,7 @@ export default function App() {
             )}
           </aside>
         </main>
+        )}
         <footer className="footnote">
           Lines live in <code>repertoire/*.yaml</code>. Every move is checked against the rules before it ships.
         </footer>

@@ -11,9 +11,11 @@ interface Props {
   onUndo: () => void
   onRedo: () => void
   onReset: () => void
+  editing: boolean
+  onEdit: (editing: boolean) => void
 }
 
-export function Header({ mode, canUndo, canRedo, canReset, locked, onMode, onUndo, onRedo, onReset }: Props) {
+export function Header({ mode, canUndo, canRedo, canReset, locked, onMode, onUndo, onRedo, onReset, editing, onEdit }: Props) {
   return (
     <header className="topbar">
       <a className="brand" href="./" aria-label="Gambit Lab home">
@@ -22,7 +24,16 @@ export function Header({ mode, canUndo, canRedo, canReset, locked, onMode, onUnd
           Gambit<span className="brand__lab">Lab</span>
         </span>
       </a>
-      <p className="brand__tag">{mode === 'white' ? 'Morning study · playing White' : 'Midnight study · playing Black'}</p>
+      <p className="brand__tag">
+        {editing ? 'Editor · record lines on the board' : mode === 'white' ? 'Morning study · playing White' : 'Midnight study · playing Black'}
+      </p>
+      {editing ? (
+        <div className="topbar__controls">
+          <button type="button" className="btn btn--primary" onClick={() => onEdit(false)} data-testid="editor-done">
+            ✓ Back to study
+          </button>
+        </div>
+      ) : (
       <div className="topbar__controls">
         <div className="segmented" role="group" aria-label="Repertoire side">
           {(['white', 'black'] as const).map((s) => (
@@ -46,7 +57,11 @@ export function Header({ mode, canUndo, canRedo, canReset, locked, onMode, onUnd
         <button type="button" className="btn" onClick={onReset} disabled={!canReset} data-testid="reset">
           ⟲ Reset
         </button>
+        <button type="button" className="btn" onClick={() => onEdit(true)} data-testid="editor-open-button" title="Record new lines by playing them">
+          ✎ Edit lines
+        </button>
       </div>
+      )}
     </header>
   )
 }
