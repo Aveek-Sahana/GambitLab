@@ -1,0 +1,15 @@
+name: Scotch 4.Ng5 Sacrifice
+short: Scotch Ng5
+side: white
+kind: gambit
+description: >
+  After 3...exd4, jump 4.Ng5 and sacrifice on f7. Bishop and queen checks
+  chase the king across the board into a mate on b5.
+moves: |
+  1. e4 e5 2. Nf3 Nc6 3. d4 exd4 4. Ng5!? h6 5. Nxf7! Kxf7
+  6. Bc4+ Ke8 7. Qh5+ Ke7 8. Qf7+ Kd6 9. Bf4+ Kc5 10. Qd5+
+branches:
+  - label: King to b6
+    moves: 10... Kb6 11. Qb5#
+  - label: King to b4
+    moves: 10... Kb4 11. Qb5#
