@@ -96,7 +96,10 @@ test('Black mode flips the board, shows all Black entries and asks for White’s
 
   await play(page, 'e2e4')
   await expect(card(page, 'lasker-trap')).toHaveCount(0)
-  await expect(arrowLabel(page, 'e7e5')).toHaveText('Shilling')
+  // 1...e5 leads to both the Shilling Gambit and the Fritz Trap, so its arrow shows a count.
+  await expect(arrowLabel(page, 'e7e5')).toHaveText('2')
+  await expect(card(page, 'blackburne-shilling-gambit')).toBeVisible()
+  await expect(card(page, 'fritz-trap')).toBeVisible()
 
   // History survives a mode switch and matches are recomputed.
   await page.getByTestId('mode-white').click()

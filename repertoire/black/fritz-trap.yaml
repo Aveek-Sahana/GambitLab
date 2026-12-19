@@ -1,0 +1,10 @@
+name: Fritz Trap
+short: Fritz
+side: black
+kind: trap
+description: >
+  Meet the Fried Liver's 4.Ng5 with 4...d5 and 5...Nd4. If White grabs on f7
+  and h8, the queen swings to g2 and e4, and the knight mates on f3.
+moves: |
+  1. e4 e5 2. Nf3 Nc6 3. Bc4 Nf6 4. Ng5 d5 5. exd5 Nd4!
+  6. d6 Qxd6 7. Nxf7 Qc6 8. Nxh8 Qxg2! 9. Rf1 Qe4+ 10. Be2 Nf3#
